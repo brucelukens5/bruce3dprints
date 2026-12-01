@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bruce 3D Prints | Custom 3D Prints Made to Order</title>
+<meta name="description" content="Bruce 3D Prints makes custom 3D prints to order. Pick your filament colors, describe what you want, and get a price estimate.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta property="og:title" content="Bruce 3D Prints">
+<meta property="og:description" content="Custom 3D prints, made to order.">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #000000;          /* matches the logo's black background */
+    --card: #0a0e15;
+    --ink: #f4f6f8;         /* logo wordmark white */
+    --muted: #a1a2a4;       /* logo silver */
+    --line: #1c2736;
+    --accent: #0068d0;      /* logo blue */
+    --accent-bright: #1a82ee;
+    --accent-deep: #0050b8;
+    --accent-text: #3b92ee; /* lighter logo blue for small text on black */
+    --accent-ink: #ffffff;
+    --warn-bg: #06142a;
+    --warn-line: #1a82ee;
+    --display: "Segoe UI Black", "Arial Black", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px 80px; }
+  header.brand {
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    gap: 8px; padding: 20px 0 26px; border-bottom: 1px solid var(--line); position: relative;
+  }
+  header.brand::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+  .logo { width: min(300px, 78vw); height: auto; display: block; }
+  .eyebrow {
+    font-family: var(--display); font-style: italic; font-weight: 900; text-transform: uppercase;
+    letter-spacing: .12em; font-size: 13px; color: var(--accent-text); margin-bottom: 6px;
+  }
+  h1 {
+    font-family: var(--display); font-style: italic; font-weight: 900; text-transform: uppercase;
+    font-size: clamp(26px, 6vw, 42px); line-height: 1.05; margin: 0 0 10px; letter-spacing: -0.01em;
+  }
+  header p { color: var(--muted); margin: 0 auto; max-width: 560px; }
+  @media (min-width: 720px) {
+    header.brand { flex-direction: row; text-align: left; gap: 28px; padding-top: 28px; }
+    .logo { width: 240px; flex: none; }
+    header p { margin: 0; }
+  }
+  h2 {
+    font-family: var(--display); font-style: italic; font-weight: 900; text-transform: uppercase;
+    letter-spacing: .02em; font-size: 19px; margin: 36px 0 4px;
+  }
+  .step { color: var(--accent-text); margin-right: 8px; }
+  .hint { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+
+  .banner {
+    margin-top: 18px; padding: 12px 14px; border-radius: 12px; font-size: 14px;
+    background: var(--card); border: 1.5px solid var(--line); border-left: 4px solid var(--accent);
+  }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .film {
+    appearance: none; text-align: left; cursor: pointer; font: inherit; color: inherit;
+    background: var(--card); border: 2px solid var(--line); border-radius: 14px;
+    padding: 0; overflow: hidden; position: relative;
+    transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+  }
+  .film:hover:not(:disabled) { transform: translateY(-2px); }
+  .film:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .film[aria-pressed="true"] { border-color: var(--accent-bright); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent), 0 0 22px color-mix(in srgb, var(--accent) 45%, transparent); }
+  .film:disabled { cursor: not-allowed; opacity: .55; }
+  .film .pic { aspect-ratio: 1 / 1; display: block; width: 100%; object-fit: cover; background: #0001; }
+  .film .meta { padding: 10px 12px 12px; }
+  .film .name { font-weight: 600; font-size: 15px; display: block; }
+  .film .type { font-size: 13px; color: var(--muted); }
+  .film .check {
+    position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent); color: var(--accent-ink); display: none;
+    align-items: center; justify-content: center; font-size: 15px; font-weight: 700;
+  }
+  .film[aria-pressed="true"] .check { display: flex; }
+  .film .badge {
+    position: absolute; top: 8px; left: 8px; font-size: 11px; font-weight: 700; padding: 3px 8px;
+    border-radius: 99px; background: #000b; color: #fff;
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 99px;
+    background: var(--card); border: 1.5px solid var(--line); font-size: 14px;
+  }
+  .chip i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #fff5; display: inline-block; }
+  .none { color: var(--muted); font-size: 14px; margin-top: 16px; }
+
+  label { display: block; font-weight: 600; font-size: 15px; margin: 18px 0 6px; }
+  label .opt { font-weight: 400; color: var(--muted); font-size: 13px; margin-left: 6px; }
+  input, textarea, select {
+    width: 100%; font: inherit; color: var(--ink); background: var(--card);
+    border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px;
+  }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent-bright); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+  textarea { min-height: 120px; resize: vertical; }
+  .row { display: grid; grid-template-columns: 1fr; gap: 0 12px; }
+  @media (min-width: 600px) { .row { grid-template-columns: 1fr 1fr; } }
+
+  .colors-box { display: none; margin-top: 6px; padding: 14px; border-radius: 12px; background: var(--card); border: 2px solid var(--accent); }
+  .colors-box.show { display: block; }
+  .colors-box label { margin-top: 0; }
+  .deadline-box { display: none; margin-top: 10px; padding: 14px; border-radius: 12px; background: var(--card); border: 2px solid var(--accent); }
+  .deadline-box.show { display: block; }
+  .deadline-box > label:first-child { margin-top: 0; }
+  .deadline-box input[type=date] { max-width: 260px; }
+
+  .check-row { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; font-weight: 400; font-size: 15px; }
+  .check-row input { width: 20px; height: 20px; margin-top: 2px; flex: none; padding: 0; accent-color: var(--accent); }
+
+  .estimate {
+    margin-top: 18px; padding: 16px; border-radius: 14px; background: var(--warn-bg);
+    border: 2px solid var(--warn-line); box-shadow: 0 0 26px #0068d033;
+  }
+  .estimate .label { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--accent-text); }
+  .estimate .amount { font-family: var(--display); font-style: italic; font-size: 30px; font-weight: 900; margin: 2px 0 6px; letter-spacing: -0.01em; }
+  .estimate p { margin: 4px 0 0; font-size: 14px; }
+  .estimate.empty .amount { font-size: 16px; font-weight: 600; color: var(--muted); }
+
+  button.submit {
+    margin-top: 22px; width: 100%; font: inherit; font-family: var(--display); font-style: italic; font-weight: 900;
+    font-size: 17px; letter-spacing: .06em; text-transform: uppercase;
+    background: linear-gradient(180deg, var(--accent-bright), var(--accent-deep)); color: var(--accent-ink);
+    border: 1px solid #5aa8ff55; border-radius: 12px; padding: 16px; cursor: pointer;
+    box-shadow: 0 0 24px #0068d055; transition: box-shadow .15s ease, transform .15s ease;
+  }
+  button.submit:hover:not(:disabled) { box-shadow: 0 0 34px #1a82ee99; transform: translateY(-1px); }
+  button.submit:disabled { opacity: .6; cursor: default; }
+  .fine { color: var(--muted); font-size: 13px; text-align: center; margin: 10px 0 0; }
+  .msg { margin-top: 16px; padding: 14px; border-radius: 12px; display: none; font-size: 15px; }
+  .msg.ok { display: block; background: #1f9d5522; border: 1px solid #1f9d55; }
+  .msg.err { display: block; background: #d9343422; border: 1px solid #d93434; }
+  .foot { margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 13px; }
+  .foot img { width: 64px; height: 64px; flex: none; }
+  .hp { position: absolute; left: -9999px; height: 0; width: 0; opacity: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="brand">
+    <img class="logo" src="logo.png" alt="Bruce 3D Prints logo" width="720" height="720">
+    <div class="brand-text">
+      <div class="eyebrow">Bruce 3D Prints</div>
+      <h1>Custom 3D prints, made to order.</h1>
+      <p>Pick your colors, tell me what you want printed, and I'll send you a final price. No payment now.</p>
+    </div>
+  </header>
+
+  <div class="banner"><strong>How it works:</strong> You send a request. Bruce 3D Prints looks it over and confirms the real price with you. You only pay after your print is made.</div>
+
+  <h2><span class="step">1</span>Choose your filament(s)</h2>
+  <p class="hint">Tap one or more. Picking more than one color? I'll ask where each one goes.</p>
+  <div class="grid" id="grid"></div>
+  <div id="picked"></div>
+
+  <form id="orderForm" novalidate>
+    <h2><span class="step">2</span>Tell me what you want</h2>
+
+    <div class="colors-box" id="colorsBox">
+      <label for="colorPlan">Where should each color go?</label>
+      <p class="hint" id="colorHint" style="margin:0 0 8px"></p>
+      <textarea id="colorPlan" name="color_plan" placeholder="Example: Red for the body, black for the base and the text."></textarea>
+    </div>
+
+    <label for="request">What should I print?</label>
+    <textarea id="request" name="request" required
+      placeholder="Describe it: what it is, any details that matter, any text or names to include..."></textarea>
+
+    <label for="link">Link to what you want <span class="opt">optional</span></label>
+    <input id="link" name="link" type="url" inputmode="url" placeholder="Paste a link to a model or a photo">
+
+    <h2><span class="step">3</span>Size and quantity</h2>
+    <div class="row">
+      <div>
+        <label for="size">Approximate size</label>
+        <select id="size" name="size" required></select>
+      </div>
+      <div>
+        <label for="qty">How many?</label>
+        <input id="qty" name="qty" type="number" min="1" max="500" value="1" inputmode="numeric">
+      </div>
+    </div>
+    <label class="check-row" for="detailed">
+      <input type="checkbox" id="detailed" name="detailed">
+      <span>It's detailed or complicated (thin parts, lots of small features, or hard shapes)</span>
+    </label>
+
+    <label class="check-row" for="needBy">
+      <input type="checkbox" id="needBy" name="need_by_checked">
+      <span>I need it by a certain date</span>
+    </label>
+    <div class="deadline-box" id="deadlineBox">
+      <label for="needDate">What date do you need it by?</label>
+      <input type="date" id="needDate" name="need_by_date">
+      <label class="check-row" for="rushAck">
+        <input type="checkbox" id="rushAck">
+        <span>I understand that needing it by a certain date could cost extra, and the final price may be higher than the estimate.</span>
+      </label>
+    </div>
+
+    <div class="estimate empty" id="estimate" aria-live="polite">
+      <div class="label">Price estimate</div>
+      <div class="amount" id="estAmount">Choose a filament and size to see an estimate</div>
+      <p id="estNote" style="display:none"><strong>This is only an estimate.</strong> The final price depends on the real model and print time, and Bruce 3D Prints will confirm it with you before anything is printed. Shipping is not included.</p>
+      <p id="rushNote" style="display:none"><strong>You need this by a deadline,</strong> so the final price could be higher than this range.</p>
+    </div>
+    <label class="check-row" for="ack">
+      <input type="checkbox" id="ack">
+      <span>I understand the price above is only an estimate, and I won't pay until my print is made.</span>
+    </label>
+
+    <h2><span class="step">4</span>How do I reach you?</h2>
+    <p class="hint">Give me an email, a phone number, or both.</p>
+    <div class="row">
+      <div>
+        <label for="first">First name</label>
+        <input id="first" name="first_name" required autocomplete="given-name">
+      </div>
+      <div>
+        <label for="last">Last name</label>
+        <input id="last" name="last_name" required autocomplete="family-name">
+      </div>
+      <div>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email">
+      </div>
+      <div>
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel">
+      </div>
+    </div>
+
+    <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+    <button class="submit" id="submitBtn" type="submit">Send my request</button>
+    <p class="fine">Sending this does not charge you anything.</p>
+    <div class="msg" id="msg" role="status"></div>
+  </form>
+
+  <footer class="foot">
+    <img src="logo.png" alt="" width="64" height="64">
+    <span>&copy; <span id="yr"></span> Bruce 3D Prints. Custom 3D prints, made to order.</span>
+  </footer>
+</div>
+
+<script>
+/* ====================== SETTINGS: EDIT THIS SECTION ====================== */
+const CONFIG = {
+  // Where order requests are sent (free): create a form at https://formspree.io,
+  // then paste its URL here, like "https://formspree.io/f/abcdwxyz".
+  // Formspree emails you every time an order comes in.
+  FORM_ENDPOINT: "",
+
+  // Used only if FORM_ENDPOINT is empty: opens the customer's email app to this address.
+  YOUR_EMAIL: "you@example.com",
+
+  // OPTIONAL instant phone notifications (free): install the "ntfy" app, subscribe to a
+  // long random topic name, and put the same name here (e.g. "prints-k29fj3x8q").
+  // Leave empty to skip. The alert has the first name and a short summary of the order
+  // (never the customer's phone or email, those stay in your email).
+  NTFY_TOPIC: "",
+
+  // Price estimate settings (dollars). Change these to match your real pricing.
+  SIZES: [
+    { label: "Small (up to about 3 in / 7 cm)",  price: 8 },
+    { label: "Medium (about 3 to 6 in)",         price: 18 },
+    { label: "Large (about 6 to 10 in)",         price: 35 },
+    { label: "Extra large (over 10 in)",         price: 60 },
+  ],
+  EXTRA_COLOR_FEE: 3,      // added per print for each color beyond the first
+  DETAIL_MULTIPLIER: 1.35, // multiplier when "detailed or complicated" is checked
+  MINIMUM_ORDER: 8,        // lowest total shown
+  RANGE_LOW: 0.85,         // estimate range: 85% of the calculated price ...
+  RANGE_HIGH: 1.30,        // ... to 130% of it
+};
+
+// Shown if filaments.json can't be loaded. Your real list lives in filaments.json
+// (edit it with admin.html).
+const DEFAULT_FILAMENTS = [
+  { name: "Fire Red",   type: "PLA",  color: "#d92d2d", image: "", extra: 0, inStock: true },
+  { name: "Ocean Blue", type: "PLA",  color: "#1f6fd1", image: "", extra: 0, inStock: true },
+  { name: "Jet Black",  type: "PETG", color: "#1b1b1d", image: "", extra: 0, inStock: true },
+  { name: "Snow White", type: "PLA",  color: "#f4f4f2", image: "", extra: 0, inStock: true },
+];
+/* ========================================================================== */
+
+const $ = (id) => document.getElementById(id);
+let filaments = [];
+const picked = new Set(); // indices into filaments
+
+function spoolSvg(color) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+    <rect width="200" height="200" fill="#10151d"/>
+    <circle cx="100" cy="100" r="84" fill="${color}"/>
+    <circle cx="100" cy="100" r="84" fill="none" stroke="#ffffff66" stroke-width="3"/>
+    <circle cx="100" cy="100" r="62" fill="none" stroke="#00000040" stroke-width="2"/>
+    <circle cx="100" cy="100" r="42" fill="none" stroke="#00000040" stroke-width="2"/>
+    <circle cx="100" cy="100" r="24" fill="#10151d" stroke="#ffffff66" stroke-width="3"/>
+  </svg>`;
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
+
+function safeColor(c) { return /^#[0-9a-fA-F]{3,8}$/.test(c || "") ? c : "#999999"; }
+
+function renderGrid() {
+  const grid = $("grid");
+  grid.textContent = "";
+  filaments.forEach((f, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "film";
+    b.setAttribute("aria-pressed", String(picked.has(i)));
+    const img = document.createElement("img");
+    img.className = "pic";
+    img.alt = (f.name || "Filament") + " filament";
+    img.loading = "lazy";
+    img.src = f.image || spoolSvg(safeColor(f.color));
+    img.onerror = () => { img.onerror = null; img.src = spoolSvg(safeColor(f.color)); };
+    const check = document.createElement("span");
+    check.className = "check"; check.setAttribute("aria-hidden", "true"); check.textContent = "✓";
+    const meta = document.createElement("span");
+    meta.className = "meta";
+    const nm = document.createElement("span"); nm.className = "name"; nm.textContent = f.name || "";
+    const tp = document.createElement("span"); tp.className = "type"; tp.textContent = f.type || "";
+    meta.append(nm, tp);
+    b.append(img, check, meta);
+    if (f.inStock === false) {
+      b.disabled = true;
+      const badge = document.createElement("span"); badge.className = "badge"; badge.textContent = "Out of stock";
+      b.append(badge);
+    }
+    b.addEventListener("click", () => {
+      if (picked.has(i)) picked.delete(i); else picked.add(i);
+      b.setAttribute("aria-pressed", String(picked.has(i)));
+      updateUI();
+    });
+    grid.appendChild(b);
+  });
+}
+
+function pickedList() { return [...picked].sort((a, b) => a - b).map((i) => filaments[i]); }
+
+function updateUI() {
+  const list = pickedList();
+
+  // chips
+  const box = $("picked");
+  box.textContent = "";
+  if (!list.length) {
+    const p = document.createElement("div"); p.className = "none"; p.textContent = "No filament selected yet.";
+    box.appendChild(p);
+  } else {
+    const wrap = document.createElement("div"); wrap.className = "chips";
+    list.forEach((f) => {
+      const c = document.createElement("span"); c.className = "chip";
+      const dot = document.createElement("i"); dot.style.background = safeColor(f.color);
+      const t = document.createElement("span"); t.textContent = f.name;
+      c.append(dot, t); wrap.appendChild(c);
+    });
+    box.appendChild(wrap);
+  }
+
+  // multi-color placement box
+  const multi = list.length > 1;
+  $("colorsBox").classList.toggle("show", multi);
+  if (multi) {
+    $("colorHint").textContent = "You picked: " + list.map((f) => f.name).join(", ") + ". Tell me which color goes on which part.";
+  }
+
+  // estimate
+  const est = computeEstimate();
+  const amt = $("estAmount"), note = $("estNote"), wrap = $("estimate");
+  if (est) {
+    wrap.classList.remove("empty");
+    amt.textContent = `About $${est.low} to $${est.high}`;
+    note.style.display = "block";
+  } else {
+    wrap.classList.add("empty");
+    amt.textContent = "Choose a filament and size to see an estimate";
+    note.style.display = "none";
+  }
+  const needsBy = $("needBy").checked;
+  $("deadlineBox").classList.toggle("show", needsBy);
+  $("rushNote").style.display = (est && needsBy) ? "block" : "none";
+}
+
+function computeEstimate() {
+  const list = pickedList();
+  const sizeIdx = $("size").value;
+  if (!list.length || sizeIdx === "") return null;
+  const size = CONFIG.SIZES[Number(sizeIdx)];
+  const qty = Math.max(1, Math.min(500, parseInt($("qty").value, 10) || 1));
+  let unit = size.price * ($("detailed").checked ? CONFIG.DETAIL_MULTIPLIER : 1);
+  unit += list.reduce((s, f) => s + (Number(f.extra) || 0), 0);
+  unit += (list.length - 1) * CONFIG.EXTRA_COLOR_FEE;
+  const total = Math.max(CONFIG.MINIMUM_ORDER, unit * qty);
+  return { low: Math.round(total * CONFIG.RANGE_LOW), high: Math.round(total * CONFIG.RANGE_HIGH), qty };
+}
+
+// size dropdown
+(function () {
+  const s = $("size");
+  const o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Choose a size..."; s.appendChild(o0);
+  CONFIG.SIZES.forEach((z, i) => { const o = document.createElement("option"); o.value = String(i); o.textContent = z.label; s.appendChild(o); });
+})();
+["size", "qty", "detailed", "needBy"].forEach((id) => { $(id).addEventListener("input", updateUI); $(id).addEventListener("change", updateUI); });
+
+// load filaments
+async function loadFilaments() {
+  try {
+    const res = await fetch("filaments.json?v=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) throw new Error("not found");
+    const data = await res.json();
+    if (!Array.isArray(data) || !data.length) throw new Error("empty");
+    filaments = data;
+  } catch (e) {
+    filaments = DEFAULT_FILAMENTS;
+  }
+  renderGrid();
+  updateUI();
+}
+loadFilaments();
+$("yr").textContent = new Date().getFullYear();
+(function () {
+  const d = new Date();
+  $("needDate").min = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+})();
+
+const form = $("orderForm"), msg = $("msg"), btn = $("submitBtn");
+function show(kind, text) { msg.className = "msg " + kind; msg.textContent = text; msg.scrollIntoView({ behavior: "smooth", block: "center" }); }
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  msg.className = "msg";
+  const list = pickedList();
+  const email = form.email.value.trim();
+  const phone = form.phone.value.trim();
+
+  if (!list.length) { show("err", "Please choose at least one filament."); return; }
+  if (list.length > 1 && !form.color_plan.value.trim()) {
+    show("err", "You picked more than one color. Please tell me where each color should go."); form.color_plan.focus(); return;
+  }
+  if (!form.request.value.trim()) { show("err", "Please describe what you want printed."); form.request.focus(); return; }
+  if (form.link.value && !form.link.validity.valid) { show("err", "That link doesn't look right. Include https://"); return; }
+  if (form.size.value === "") { show("err", "Please choose an approximate size."); form.size.focus(); return; }
+  if (!form.first_name.value.trim() || !form.last_name.value.trim()) { show("err", "Please enter your first and last name."); return; }
+  if (!email && !phone) { show("err", "Please give me an email or a phone number so I can reach you."); return; }
+  if (email && !form.email.validity.valid) { show("err", "That email doesn't look right."); form.email.focus(); return; }
+  if (phone && phone.replace(/\D/g, "").length < 7) { show("err", "That phone number looks too short."); form.phone.focus(); return; }
+  if ($("needBy").checked) {
+    if (!$("needDate").value) { show("err", "Please enter the date you need it by."); $("needDate").focus(); return; }
+    if ($("needDate").min && $("needDate").value < $("needDate").min) { show("err", "That date has already passed. Please pick today or a later date."); $("needDate").focus(); return; }
+    if (!$("rushAck").checked) { show("err", "Please check the box to confirm you understand a deadline could cost extra."); return; }
+  }
+  if (!$("ack").checked) { show("err", "Please check the box to confirm you understand the price is only an estimate."); return; }
+  if (form._gotcha.value) return; // bot
+
+  const est = computeEstimate();
+  const needBy = $("needBy").checked ? $("needDate").value : "";
+  const fullName = form.first_name.value.trim() + " " + form.last_name.value.trim();
+  const names = list.map((f) => f.name).join(", ");
+  const sizeLabel = CONFIG.SIZES[Number(form.size.value)].label;
+  const requestText = form.request.value.trim();
+  const deadlineText = needBy ? `${needBy} (customer understands a deadline could cost extra)` : "No deadline";
+  const summary =
+    `${fullName} wants ${est.qty} print${est.qty > 1 ? "s" : ""}.\n` +
+    `What they want: ${requestText}\n` +
+    `Filament(s): ${names}${list.length > 1 ? "\nWhere colors go: " + form.color_plan.value.trim() : ""}\n` +
+    `Size: ${sizeLabel}${$("detailed").checked ? " (detailed)" : ""}\n` +
+    `Needed by: ${deadlineText}\n` +
+    `Estimate shown: $${est.low} to $${est.high} (estimate only)\n` +
+    `Link: ${form.link.value.trim() || "none"}\n` +
+    `Contact: ${email || "no email"} / ${phone || "no phone"}`;
+  const pushText =
+    `${form.first_name.value.trim()} wants: ${requestText.length > 160 ? requestText.slice(0, 160) + "..." : requestText}\n` +
+    `${names} | qty ${est.qty} | est $${est.low}-$${est.high} | ${needBy ? "Needed by " + needBy : "No deadline"}\n` +
+    `Full details are in your email.`;
+  const data = {
+    summary,
+    first_name: form.first_name.value.trim(),
+    last_name: form.last_name.value.trim(),
+    email: email || "(not given)",
+    phone: phone || "(not given)",
+    filaments: list.map((f) => `${f.name} (${f.type})`).join(", "),
+    color_plan: list.length > 1 ? form.color_plan.value.trim() : "(single color)",
+    request: form.request.value.trim(),
+    link: form.link.value.trim() || "(none)",
+    size: CONFIG.SIZES[Number(form.size.value)].label,
+    quantity: est.qty,
+    detailed: $("detailed").checked ? "Yes" : "No",
+    needed_by: deadlineText,
+    estimate_shown_to_customer: `$${est.low} to $${est.high} (estimate only, customer acknowledged)`,
+    _subject: `New Bruce 3D Prints order from ${fullName}${needBy ? " - NEEDED BY " + needBy : ""}`,
+  };
+  if (!email) delete data.email; // keep Formspree reply-to clean
+  if (email) data._replyto = email;
+
+  function resetAll() {
+    form.reset(); picked.clear(); renderGrid(); updateUI();
+  }
+
+  if (CONFIG.FORM_ENDPOINT) {
+    btn.disabled = true; btn.textContent = "Sending...";
+    try {
+      const res = await fetch(CONFIG.FORM_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("bad response");
+      if (CONFIG.NTFY_TOPIC) {
+        fetch("https://ntfy.sh/", {
+          method: "POST",
+          body: JSON.stringify({
+            topic: CONFIG.NTFY_TOPIC,
+            title: "Bruce 3D Prints: new order",
+            message: pushText,
+            priority: 4,
+            tags: ["package"],
+          }),
+        }).catch(() => {});
+      }
+      resetAll();
+      show("ok", "Thanks! Bruce 3D Prints got your request and will contact you soon with a final price. You won't pay anything until your print is made.");
+    } catch (err) {
+      show("err", "Something went wrong sending that. Please try again in a moment.");
+    } finally {
+      btn.disabled = false; btn.textContent = "Send my request";
+    }
+  } else {
+    const lines = [data.summary];
+    window.location.href = `mailto:${CONFIG.YOUR_EMAIL}?subject=${encodeURIComponent(data._subject)}&body=${encodeURIComponent(lines.join("\n\n"))}`;
+    show("ok", "Your email app should open with the request filled in. Just press send.");
+  }
+});
+</script>
+</body>
+</html>

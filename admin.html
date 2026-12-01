@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Filament Editor | Bruce 3D Prints</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg:#000000; --card:#0a0e15; --ink:#f4f6f8; --muted:#a1a2a4; --line:#1c2736;
+    --accent:#0068d0; --accent-bright:#1a82ee; --accent-deep:#0050b8; --accent-text:#3b92ee;
+    --display: "Segoe UI Black", "Arial Black", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.5; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 120px; }
+  h1 { font-family: var(--display); font-style: italic; font-weight: 900; text-transform: uppercase; font-size: 24px; margin: 0 0 4px; }
+  .hd { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .hd img { width: 88px; height: 88px; flex: none; }
+  .hd .sub { margin: 0; }
+  .eyebrow { font-family: var(--display); font-style: italic; font-weight: 900; text-transform: uppercase; letter-spacing: .12em; font-size: 12px; color: var(--accent-text); }
+  .sub { color: var(--muted); margin: 0 0 20px; font-size: 15px; }
+  .how { background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 16px; font-size: 14px; margin-bottom: 20px; }
+  .how ol { margin: 6px 0 0; padding-left: 20px; }
+  .item { background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .item.out { opacity: .75; }
+  .top { display: flex; gap: 10px; align-items: center; }
+  .top input[type=color] { width: 46px; height: 46px; padding: 2px; border-radius: 10px; flex: none; cursor: pointer; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .full { grid-column: 1 / -1; }
+  label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 3px; text-transform: uppercase; letter-spacing: .04em; }
+  input[type=text], input[type=number], select { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .stock { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .stock input { width: 20px; height: 20px; }
+  .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  button { font: inherit; cursor: pointer; border-radius: 10px; padding: 9px 14px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); }
+  button.danger { color: #d93434; border-color: #d9343466; }
+  button.primary { background: linear-gradient(180deg, var(--accent-bright), var(--accent-deep)); color: #fff; border-color: #5aa8ff55; font-weight: 700; box-shadow: 0 0 18px #0068d044; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1.5px solid var(--line); padding: 12px 16px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #1f9d55; color: #fff; padding: 10px 16px; border-radius: 10px; display: none; z-index: 9; }
+  .note { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <img src="logo.png" alt="Bruce 3D Prints logo" width="88" height="88">
+    <div>
+      <div class="eyebrow">Bruce 3D Prints</div>
+      <h1>Filament Editor</h1>
+      <p class="sub">Add, remove, rename or reorder your filaments here.</p>
+    </div>
+  </div>
+  <p class="sub" style="height:14px"></p>
+
+  <div class="how">
+    <strong>To publish your changes:</strong>
+    <ol>
+      <li>Make your edits below, then tap <strong>Download filaments.json</strong>.</li>
+      <li>Upload that file to your site, replacing the old <code>filaments.json</code> (on GitHub: Add file, then Upload files).</li>
+      <li>Your site updates within a minute or two.</li>
+    </ol>
+    <p class="note">Photos: upload your pictures to the same place (for example a <code>photos</code> folder), then type the path in the Photo box, like <code>photos/red.jpg</code>. Leave it empty to show a colored spool.</p>
+  </div>
+
+  <div id="list"></div>
+  <button id="addBtn" class="primary" type="button">+ Add a filament</button>
+</div>
+
+<div class="bar">
+  <button id="dlBtn" class="primary" type="button">Download filaments.json</button>
+  <button id="copyBtn" type="button">Copy JSON</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let items = [];
+
+function toast(t) { const el = $("toast"); el.textContent = t; el.style.display = "block"; setTimeout(() => el.style.display = "none", 2000); }
+
+function field(labelText, input, cls) {
+  const d = document.createElement("div"); if (cls) d.className = cls;
+  const l = document.createElement("label"); l.textContent = labelText;
+  d.append(l, input); return d;
+}
+
+function render() {
+  const list = $("list"); list.textContent = "";
+  items.forEach((f, i) => {
+    const card = document.createElement("div"); card.className = "item" + (f.inStock === false ? " out" : "");
+
+    const color = document.createElement("input"); color.type = "color";
+    color.value = /^#[0-9a-fA-F]{6}$/.test(f.color || "") ? f.color : "#999999";
+    color.addEventListener("input", () => { f.color = color.value; });
+
+    const name = document.createElement("input"); name.type = "text"; name.placeholder = "Name (e.g. Fire Red)"; name.value = f.name || "";
+    name.addEventListener("input", () => { f.name = name.value; });
+    const top = document.createElement("div"); top.className = "top"; top.append(color, name);
+
+    const type = document.createElement("input"); type.type = "text"; type.placeholder = "PLA, PETG, TPU..."; type.value = f.type || "";
+    type.addEventListener("input", () => { f.type = type.value; });
+
+    const extra = document.createElement("input"); extra.type = "number"; extra.min = "0"; extra.step = "0.5"; extra.value = f.extra || 0;
+    extra.addEventListener("input", () => { f.extra = Number(extra.value) || 0; });
+
+    const image = document.createElement("input"); image.type = "text"; image.placeholder = "photos/red.jpg (optional)"; image.value = f.image || "";
+    image.addEventListener("input", () => { f.image = image.value.trim(); });
+
+    const stockWrap = document.createElement("label"); stockWrap.className = "stock"; stockWrap.style.textTransform = "none"; stockWrap.style.fontSize = "14px"; stockWrap.style.color = "inherit"; stockWrap.style.fontWeight = "400";
+    const stock = document.createElement("input"); stock.type = "checkbox"; stock.checked = f.inStock !== false;
+    stock.addEventListener("change", () => { f.inStock = stock.checked; card.classList.toggle("out", !stock.checked); });
+    stockWrap.append(stock, document.createTextNode("In stock (uncheck to show as out of stock)"));
+
+    const grid = document.createElement("div"); grid.className = "grid";
+    grid.append(field("Type", type), field("Extra $ per print", extra), field("Photo", image, "full"));
+    const sw = document.createElement("div"); sw.className = "full"; sw.append(stockWrap); grid.append(sw);
+
+    const up = document.createElement("button"); up.type = "button"; up.textContent = "Move up"; up.disabled = i === 0;
+    up.addEventListener("click", () => { [items[i - 1], items[i]] = [items[i], items[i - 1]]; render(); });
+    const down = document.createElement("button"); down.type = "button"; down.textContent = "Move down"; down.disabled = i === items.length - 1;
+    down.addEventListener("click", () => { [items[i + 1], items[i]] = [items[i], items[i + 1]]; render(); });
+    const del = document.createElement("button"); del.type = "button"; del.className = "danger"; del.textContent = "Delete";
+    del.addEventListener("click", () => { if (confirm("Delete " + (f.name || "this filament") + "?")) { items.splice(i, 1); render(); } });
+    const actions = document.createElement("div"); actions.className = "actions"; actions.append(up, down, del);
+
+    card.append(top, grid, actions);
+    list.appendChild(card);
+  });
+  if (!items.length) { const p = document.createElement("p"); p.className = "note"; p.textContent = "No filaments yet. Tap the button below to add one."; list.appendChild(p); }
+}
+
+function cleaned() {
+  return items.map((f) => ({
+    name: (f.name || "").trim(),
+    type: (f.type || "").trim(),
+    color: f.color || "#999999",
+    image: (f.image || "").trim(),
+    extra: Number(f.extra) || 0,
+    inStock: f.inStock !== false,
+  })).filter((f) => f.name);
+}
+function json() { return JSON.stringify(cleaned(), null, 2) + "\n"; }
+
+$("addBtn").addEventListener("click", () => {
+  items.push({ name: "", type: "PLA", color: "#0068d0", image: "", extra: 0, inStock: true });
+  render();
+  const inputs = document.querySelectorAll('.item input[type=text]');
+  const last = [...document.querySelectorAll('.item')].pop();
+  if (last) { last.scrollIntoView({ behavior: "smooth", block: "center" }); last.querySelector('input[type=text]').focus(); }
+});
+
+$("dlBtn").addEventListener("click", () => {
+  const blob = new Blob([json()], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "filaments.json";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast("Downloaded. Now upload it to your site.");
+});
+$("copyBtn").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(json()); toast("Copied"); }
+  catch (e) { window.prompt("Copy this:", json()); }
+});
+
+(async function () {
+  try {
+    const res = await fetch("filaments.json?v=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    items = Array.isArray(data) ? data : [];
+  } catch (e) { items = []; }
+  render();
+})();
+</script>
+</body>
+</html>

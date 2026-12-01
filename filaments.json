@@ -1,0 +1,10 @@
+[
+  { "name": "Fire Red",     "type": "PLA",  "color": "#d92d2d", "image": "", "extra": 0, "inStock": true },
+  { "name": "Ocean Blue",   "type": "PLA",  "color": "#1f6fd1", "image": "", "extra": 0, "inStock": true },
+  { "name": "Forest Green", "type": "PETG", "color": "#2f8f4e", "image": "", "extra": 0, "inStock": true },
+  { "name": "Sunny Yellow", "type": "PLA",  "color": "#f2c230", "image": "", "extra": 0, "inStock": true },
+  { "name": "Jet Black",    "type": "PETG", "color": "#1b1b1d", "image": "", "extra": 0, "inStock": true },
+  { "name": "Snow White",   "type": "PLA",  "color": "#f4f4f2", "image": "", "extra": 0, "inStock": true },
+  { "name": "Silk Purple",  "type": "PLA",  "color": "#7b3fc4", "image": "", "extra": 3, "inStock": true },
+  { "name": "Glow Orange",  "type": "PLA",  "color": "#ff7a1a", "image": "", "extra": 2, "inStock": false }
+]
