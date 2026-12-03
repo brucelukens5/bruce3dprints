@@ -12,7 +12,7 @@ const SETTINGS = {
      https://discord.com/api/webhooks/123456789/abcdefg...
      Every order then lands in your private Discord channel and your
      phone buzzes. Step by step instructions were sent in the chat. */
-  DISCORD_WEBHOOK: "",
+  DISCORD_WEBHOOK: "https://discord.com/api/webhooks/1577879843067007059/k66fIO92aEDH_OVNBd-rq5XLEgdibeQnjGsmR1yP2cLZgLfXFXdx6DPwnnDJrs3GQCA4",
 
   /* 2) OPTIONAL extra phone ping with ntfy (can leave empty).
      Subscribe to this same topic name in the free ntfy app. The ping only
