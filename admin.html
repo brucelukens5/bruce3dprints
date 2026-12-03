@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="B3P Editor">
+<link rel="apple-touch-icon" href="logo.png">
 <title>Filament Editor | Bruce 3D Prints</title>
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -12,167 +15,398 @@
     color-scheme: dark;
     --bg:#000000; --card:#0a0e15; --ink:#f4f6f8; --muted:#a1a2a4; --line:#1c2736;
     --accent:#0068d0; --accent-bright:#1a82ee; --accent-deep:#0050b8; --accent-text:#3b92ee;
+    --ok:#1f9d55; --bad:#e5484d;
     --display: "Segoe UI Black", "Arial Black", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
   * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.5; }
-  .wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 120px; }
-  h1 { font-family: var(--display); font-style: italic; font-weight: 900; text-transform: uppercase; font-size: 24px; margin: 0 0 4px; }
-  .hd { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
-  .hd img { width: 88px; height: 88px; flex: none; }
-  .hd .sub { margin: 0; }
-  .eyebrow { font-family: var(--display); font-style: italic; font-weight: 900; text-transform: uppercase; letter-spacing: .12em; font-size: 12px; color: var(--accent-text); }
-  .sub { color: var(--muted); margin: 0 0 20px; font-size: 15px; }
-  .how { background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 16px; font-size: 14px; margin-bottom: 20px; }
-  .how ol { margin: 6px 0 0; padding-left: 20px; }
-  .item { background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-  .item.out { opacity: .75; }
-  .top { display: flex; gap: 10px; align-items: center; }
-  .top input[type=color] { width: 46px; height: 46px; padding: 2px; border-radius: 10px; flex: none; cursor: pointer; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-  .full { grid-column: 1 / -1; }
-  label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 3px; text-transform: uppercase; letter-spacing: .04em; }
-  input[type=text], input[type=number], select { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-  .stock { display: flex; align-items: center; gap: 8px; font-size: 14px; }
-  .stock input { width: 20px; height: 20px; }
-  .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-  button { font: inherit; cursor: pointer; border-radius: 10px; padding: 9px 14px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); }
-  button.danger { color: #d93434; border-color: #d9343466; }
+  [hidden] { display: none !important; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.45; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 18px 14px 170px; }
+  h1 { font-family: var(--display); font-style: italic; font-weight: 900; text-transform: uppercase; font-size: 22px; margin: 0 0 2px; }
+  .hd { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+  .hd img { width: 76px; height: 76px; flex: none; }
+  .eyebrow { font-family: var(--display); font-style: italic; font-weight: 900; text-transform: uppercase; letter-spacing: .12em; font-size: 11px; color: var(--accent-text); }
+  .sub { color: var(--muted); margin: 0; font-size: 14px; }
+  .note { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+  code { background: #111a28; padding: 1px 5px; border-radius: 5px; font-size: 12px; }
+
+  .panel { background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  .panel.ok { border-color: #1f9d5588; }
+  .panel h2 { font-size: 16px; margin: 0 0 6px; }
+  .panel ol { margin: 6px 0 10px; padding-left: 20px; font-size: 14px; color: var(--muted); }
+  .panel a { color: var(--accent-text); }
+  .conn-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+  label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 0 0 3px; text-transform: uppercase; letter-spacing: .04em; }
+  input[type=text], input[type=password], input[type=number], input[type=search], select {
+    width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: var(--bg);
+    border: 1.5px solid var(--line); border-radius: 10px; padding: 11px 12px; min-height: 46px;
+    -webkit-appearance: none; appearance: none;
+  }
+  select { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 32px; }
+  input:focus, select:focus { outline: none; border-color: var(--accent-bright); }
+  .field { margin-top: 10px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  button, .btn { font: inherit; font-size: 15px; cursor: pointer; border-radius: 10px; padding: 11px 14px; min-height: 46px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+  button:disabled { opacity: .5; cursor: default; }
+  button.danger { color: var(--bad); border-color: #e5484d66; }
   button.primary { background: linear-gradient(180deg, var(--accent-bright), var(--accent-deep)); color: #fff; border-color: #5aa8ff55; font-weight: 700; box-shadow: 0 0 18px #0068d044; }
-  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1.5px solid var(--line); padding: 12px 16px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-  .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: #1f9d55; color: #fff; padding: 10px 16px; border-radius: 10px; display: none; z-index: 9; }
-  .note { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+  .wide { width: 100%; }
+
+  .item { background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+  .item.out { opacity: .8; }
+  .item.new { border-color: var(--accent-bright); }
+  .row1 { display: flex; gap: 12px; align-items: flex-start; }
+  .thumb { width: 92px; height: 92px; border-radius: 12px; object-fit: cover; background: #10151d; border: 1.5px solid var(--line); flex: none; }
+  .row1 .col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+  .sr { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+  .photo-btn { position: relative; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .colorrow { display: flex; align-items: center; gap: 10px; }
+  .colorrow input[type=color] { width: 46px; height: 46px; padding: 2px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg); flex: none; cursor: pointer; }
+  .stock { display: flex; align-items: center; gap: 10px; font-size: 15px; margin-top: 12px; text-transform: none; letter-spacing: 0; color: var(--ink); font-weight: 400; min-height: 40px; }
+  .stock input { width: 24px; height: 24px; accent-color: var(--accent); }
+  .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .actions button { flex: 1; min-width: 90px; }
+  .pending { color: var(--accent-text); font-size: 12px; font-weight: 700; }
+
+  details.more { margin-top: 18px; color: var(--muted); font-size: 14px; }
+  details.more summary { cursor: pointer; padding: 8px 0; }
+  details.more .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: #05080dee; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-top: 1.5px solid var(--line); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+  .bar-in { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+  #status { font-size: 13px; color: var(--muted); min-height: 18px; }
+  #status.err { color: var(--bad); }
+  #status.good { color: #4ade80; }
+  #saveBtn { width: 100%; font-size: 17px; min-height: 52px; font-family: var(--display); font-style: italic; text-transform: uppercase; letter-spacing: .05em; }
+  .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: var(--ok); color: #fff; padding: 10px 16px; border-radius: 10px; display: none; z-index: 9; max-width: 92vw; text-align: center; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="hd">
-    <img src="logo.png" alt="Bruce 3D Prints logo" width="88" height="88">
+    <img src="logo.png" alt="Bruce 3D Prints logo" width="76" height="76">
     <div>
       <div class="eyebrow">Bruce 3D Prints</div>
       <h1>Filament Editor</h1>
-      <p class="sub">Add, remove, rename or reorder your filaments here.</p>
+      <p class="sub">Add, change or remove colors. Tap Save and your website updates.</p>
     </div>
   </div>
-  <p class="sub" style="height:14px"></p>
 
-  <div class="how">
-    <strong>To publish your changes:</strong>
-    <ol>
-      <li>Make your edits below, then tap <strong>Download filaments.json</strong>.</li>
-      <li>Upload that file to your site, replacing the old <code>filaments.json</code> (on GitHub: Add file, then Upload files).</li>
-      <li>Your site updates within a minute or two.</li>
-    </ol>
-    <p class="note">Photos: upload your pictures to the same place (for example a <code>photos</code> folder), then type the path in the Photo box, like <code>photos/red.jpg</code>. Leave it empty to show a colored spool.</p>
+  <!-- GitHub connection -->
+  <div class="panel" id="connPanel">
+    <div id="connDone" hidden>
+      <div class="conn-row">
+        <div><strong>&#10003; Connected</strong><div class="note" id="connWhere" style="margin:0"></div></div>
+        <div style="display:flex; gap:8px"><button type="button" id="connChange">Change</button><button type="button" class="danger" id="connOff">Disconnect</button></div>
+      </div>
+    </div>
+    <div id="connForm">
+      <h2>Connect to your website (one time)</h2>
+      <ol>
+        <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Tap here to make your GitHub code</a>. Choose <strong>Only select repositories</strong>, pick your site, and set <strong>Contents</strong> to <strong>Read and write</strong>.</li>
+        <li>Copy the code it shows you (it starts with <code>github_pat_</code>) and paste it below.</li>
+      </ol>
+      <div class="field"><label for="token">GitHub code</label><input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_..."></div>
+      <div class="two">
+        <div class="field"><label for="owner">GitHub username</label><input id="owner" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        <div class="field"><label for="repo">Site name</label><input id="repo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      </div>
+      <button type="button" class="primary wide field" id="connBtn">Connect</button>
+      <p class="note">The code stays only in this phone's browser. It can only change this one site.</p>
+    </div>
   </div>
 
+  <div class="field" style="margin:0 0 12px"><input id="find" type="search" placeholder="Search your colors..." aria-label="Search your colors" autocomplete="off"></div>
   <div id="list"></div>
-  <button id="addBtn" class="primary" type="button">+ Add a filament</button>
+  <button id="addBtn" class="primary wide" type="button">+ Add a filament</button>
+
+  <details class="more">
+    <summary>Backup options</summary>
+    <p class="note">Only needed if Save to website isn't working.</p>
+    <div class="btns"><button id="dlBtn" type="button">Download filaments.json</button><button id="copyBtn" type="button">Copy JSON</button></div>
+  </details>
 </div>
 
-<div class="bar">
-  <button id="dlBtn" class="primary" type="button">Download filaments.json</button>
-  <button id="copyBtn" type="button">Copy JSON</button>
-</div>
+<div class="bar"><div class="bar-in">
+  <div id="status"></div>
+  <button id="saveBtn" class="primary" type="button">Save to website</button>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
 const $ = (id) => document.getElementById(id);
+const mem = {};
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } },
+};
+const TYPES = ["PLA", "PETG", "TPU"];
 let items = [];
+let dirty = false;
+let busy = false;
 
-function toast(t) { const el = $("toast"); el.textContent = t; el.style.display = "block"; setTimeout(() => el.style.display = "none", 2000); }
+/* ---------- small helpers ---------- */
+function toast(t) { const el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast._t); toast._t = setTimeout(() => (el.style.display = "none"), 2600); }
+function status(t, kind) { const s = $("status"); s.textContent = t || ""; s.className = kind || ""; }
+function markDirty() { dirty = true; if (!busy) status("You have unsaved changes. Tap Save to website."); }
+function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "filament"; }
+function b64encode(str) { const bytes = new TextEncoder().encode(str); let bin = ""; bytes.forEach((b) => (bin += String.fromCharCode(b))); return btoa(bin); }
+function b64decode(b64) { const bin = atob(b64); return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))); }
+class UserError extends Error {}
+window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
 
-function field(labelText, input, cls) {
-  const d = document.createElement("div"); if (cls) d.className = cls;
-  const l = document.createElement("label"); l.textContent = labelText;
-  d.append(l, input); return d;
+/* ---------- GitHub connection ---------- */
+function guessRepo() {
+  const h = location.hostname;
+  if (h.endsWith(".github.io")) {
+    const owner = h.split(".")[0];
+    const seg = location.pathname.split("/").filter(Boolean)[0];
+    return { owner, repo: seg && !/\.html?$/i.test(seg) ? seg : h };
+  }
+  return { owner: "", repo: "" };
+}
+const conn = () => ({ token: store.get("b3p_token") || "", owner: store.get("b3p_owner") || "", repo: store.get("b3p_repo") || "" });
+const connected = () => { const c = conn(); return !!(c.token && c.owner && c.repo); };
+
+function showConn() {
+  const done = connected();
+  $("connDone").hidden = !done; $("connForm").hidden = done;
+  $("connPanel").classList.toggle("ok", done);
+  if (done) { const c = conn(); $("connWhere").textContent = c.owner + "/" + c.repo; }
+  else { const g = guessRepo(); $("owner").value = conn().owner || g.owner; $("repo").value = conn().repo || g.repo; $("token").value = ""; }
+}
+
+async function gh(method, path, body) {
+  const c = conn();
+  const url = "https://api.github.com/repos/" + encodeURIComponent(c.owner) + "/" + encodeURIComponent(c.repo) + (path ? "/" + path : "");
+  const headers = { Accept: "application/vnd.github+json", Authorization: "Bearer " + c.token };
+  if (body) headers["Content-Type"] = "application/json";
+  try {
+    return await fetch(url, { method, cache: "no-store", headers, body: body ? JSON.stringify(body) : undefined });
+  } catch (e) {
+    throw new UserError("Couldn't reach GitHub. Check your internet connection and try again.");
+  }
+}
+async function apiError(res, doing) {
+  let detail = ""; try { detail = (await res.json()).message || ""; } catch (e) {}
+  if (res.status === 401) return new UserError("GitHub didn't accept your code. It may be wrong or expired. Make a new one and connect again.");
+  if (res.status === 403 || res.status === 404)
+    return new UserError("GitHub says no while " + doing + ". Check the username and site name, and that your code has Contents set to Read and write for this site. " + (detail ? "(" + detail + ")" : ""));
+  if (res.status === 409 || res.status === 422) return new UserError("The site changed while saving. Please tap Save again. " + (detail ? "(" + detail + ")" : ""));
+  return new UserError("Something went wrong while " + doing + " (error " + res.status + "). " + detail);
+}
+
+$("connBtn").addEventListener("click", async () => {
+  const token = $("token").value.trim(), owner = $("owner").value.trim(), repo = $("repo").value.trim();
+  if (!token || !owner || !repo) { status("Please fill in all three boxes.", "err"); return; }
+  store.set("b3p_token", token); store.set("b3p_owner", owner); store.set("b3p_repo", repo);
+  $("connBtn").disabled = true; status("Checking...");
+  try {
+    const r = await gh("GET", "");
+    if (!r.ok) throw await apiError(r, "connecting");
+    status("Connected!", "good"); toast("Connected to GitHub");
+    showConn(); await loadFilaments();
+  } catch (e) {
+    store.del("b3p_token"); showConn();
+    $("owner").value = owner; $("repo").value = repo;
+    status(e instanceof UserError ? e.message : "Couldn't connect: " + e.message, "err");
+  } finally { $("connBtn").disabled = false; }
+});
+$("connChange").addEventListener("click", () => { store.del("b3p_token"); showConn(); });
+$("connOff").addEventListener("click", () => {
+  if (!confirm("Disconnect this phone from your website? You can connect again any time.")) return;
+  store.del("b3p_token"); showConn(); status("Disconnected.");
+});
+
+/* ---------- photos ---------- */
+async function squareJpeg(file, size) {
+  let bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+  catch (e) {
+    bmp = await new Promise((res, rej) => { const im = new Image(); const u = URL.createObjectURL(file); im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = () => rej(new UserError("That photo couldn't be opened. Try a different one.")); im.src = u; });
+  }
+  const w = bmp.width, h = bmp.height, s = Math.min(w, h);
+  const c = document.createElement("canvas"); c.width = c.height = size;
+  const ctx = c.getContext("2d"); ctx.fillStyle = "#10151d"; ctx.fillRect(0, 0, size, size);
+  ctx.drawImage(bmp, (w - s) / 2, (h - s) / 2, s, s, 0, 0, size, size);
+  return c.toDataURL("image/jpeg", 0.85);
+}
+
+/* ---------- editor list ---------- */
+function field(labelText, input) { const d = document.createElement("div"); const l = document.createElement("label"); l.textContent = labelText; d.append(l, input); return d; }
+function spool(color) {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#10151d"/><circle cx="100" cy="100" r="84" fill="' + color + '"/><circle cx="100" cy="100" r="62" fill="none" stroke="#00000040" stroke-width="2"/><circle cx="100" cy="100" r="42" fill="none" stroke="#00000040" stroke-width="2"/><circle cx="100" cy="100" r="24" fill="#10151d" stroke="#ffffff66" stroke-width="3"/></svg>';
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
 }
 
 function render() {
   const list = $("list"); list.textContent = "";
+  const q = $("find").value.trim().toLowerCase();
   items.forEach((f, i) => {
-    const card = document.createElement("div"); card.className = "item" + (f.inStock === false ? " out" : "");
+    const card = document.createElement("div");
+    card.className = "item" + (f.inStock === false ? " out" : "") + (f._new ? " new" : "");
+    card.hidden = !!q && !(((f.name || "") + " " + (f.type || "")).toLowerCase().includes(q));
 
-    const color = document.createElement("input"); color.type = "color";
-    color.value = /^#[0-9a-fA-F]{6}$/.test(f.color || "") ? f.color : "#999999";
-    color.addEventListener("input", () => { f.color = color.value; });
+    const thumb = document.createElement("img"); thumb.className = "thumb"; thumb.alt = "";
+    const setThumb = () => { thumb.src = f._preview || f.image || spool(/^#[0-9a-fA-F]{6}$/.test(f.color || "") ? f.color : "#999999"); };
+    thumb.onerror = () => { thumb.onerror = null; thumb.src = spool(f.color || "#999999"); };
+    setThumb();
 
-    const name = document.createElement("input"); name.type = "text"; name.placeholder = "Name (e.g. Fire Red)"; name.value = f.name || "";
-    name.addEventListener("input", () => { f.name = name.value; });
-    const top = document.createElement("div"); top.className = "top"; top.append(color, name);
+    const name = document.createElement("input"); name.type = "text"; name.placeholder = "Name (e.g. Fire Red)"; name.value = f.name || ""; name.maxLength = 40;
+    name.addEventListener("input", () => { f.name = name.value; markDirty(); });
 
-    const type = document.createElement("input"); type.type = "text"; type.placeholder = "PLA, PETG, TPU..."; type.value = f.type || "";
-    type.addEventListener("input", () => { f.type = type.value; });
+    const photoBtn = document.createElement("label"); photoBtn.className = "btn photo-btn"; photoBtn.style.textTransform = "none"; photoBtn.style.letterSpacing = "0"; photoBtn.style.color = "var(--ink)"; photoBtn.style.fontSize = "15px"; photoBtn.style.fontWeight = "400"; photoBtn.style.margin = "0";
+    photoBtn.append(document.createTextNode(f._preview || f.image ? "Change photo" : "Choose photo"));
+    const file = document.createElement("input"); file.type = "file"; file.accept = "image/*"; file.className = "sr";
+    file.addEventListener("change", async () => {
+      const pic = file.files && file.files[0]; if (!pic) return;
+      try {
+        status("Preparing photo...");
+        f._preview = await squareJpeg(pic, 700); f._pending = true; f.image = f.image || "";
+        setThumb(); markDirty(); render();
+      } catch (e) { status(e instanceof UserError ? e.message : "That photo couldn't be used. Try a different one.", "err"); }
+    });
+    photoBtn.appendChild(file);
+    const col = document.createElement("div"); col.className = "col"; col.append(name, photoBtn);
+    if (f._pending) { const p = document.createElement("div"); p.className = "pending"; p.textContent = "New photo ready. Tap Save to upload."; col.appendChild(p); }
+    const row1 = document.createElement("div"); row1.className = "row1"; row1.append(thumb, col);
 
-    const extra = document.createElement("input"); extra.type = "number"; extra.min = "0"; extra.step = "0.5"; extra.value = f.extra || 0;
-    extra.addEventListener("input", () => { f.extra = Number(extra.value) || 0; });
+    const type = document.createElement("select");
+    const known = TYPES.slice(); if (f.type && !known.includes(f.type)) known.push(f.type);
+    known.forEach((t) => { const o = document.createElement("option"); o.value = t; o.textContent = t; type.appendChild(o); });
+    type.value = f.type || "PLA"; if (!f.type) f.type = "PLA";
+    type.addEventListener("change", () => { f.type = type.value; markDirty(); });
 
-    const image = document.createElement("input"); image.type = "text"; image.placeholder = "photos/red.jpg (optional)"; image.value = f.image || "";
-    image.addEventListener("input", () => { f.image = image.value.trim(); });
+    const extra = document.createElement("input"); extra.type = "number"; extra.min = "0"; extra.step = "0.5"; extra.inputMode = "decimal"; extra.value = f.extra || 0;
+    extra.addEventListener("input", () => { f.extra = Number(extra.value) || 0; markDirty(); });
 
-    const stockWrap = document.createElement("label"); stockWrap.className = "stock"; stockWrap.style.textTransform = "none"; stockWrap.style.fontSize = "14px"; stockWrap.style.color = "inherit"; stockWrap.style.fontWeight = "400";
+    const colorIn = document.createElement("input"); colorIn.type = "color";
+    colorIn.value = /^#[0-9a-fA-F]{6}$/.test(f.color || "") ? f.color : "#999999";
+    colorIn.addEventListener("input", () => { f.color = colorIn.value; markDirty(); if (!f._preview && !f.image) setThumb(); });
+    const colorRow = document.createElement("div"); colorRow.className = "colorrow";
+    const ct = document.createElement("span"); ct.className = "note"; ct.style.margin = "0"; ct.textContent = "Spool color (shown only if there's no photo)";
+    colorRow.append(colorIn, ct);
+
+    const stockWrap = document.createElement("label"); stockWrap.className = "stock";
     const stock = document.createElement("input"); stock.type = "checkbox"; stock.checked = f.inStock !== false;
-    stock.addEventListener("change", () => { f.inStock = stock.checked; card.classList.toggle("out", !stock.checked); });
-    stockWrap.append(stock, document.createTextNode("In stock (uncheck to show as out of stock)"));
+    stock.addEventListener("change", () => { f.inStock = stock.checked; card.classList.toggle("out", !stock.checked); markDirty(); });
+    stockWrap.append(stock, document.createTextNode("In stock"));
 
-    const grid = document.createElement("div"); grid.className = "grid";
-    grid.append(field("Type", type), field("Extra $ per print", extra), field("Photo", image, "full"));
-    const sw = document.createElement("div"); sw.className = "full"; sw.append(stockWrap); grid.append(sw);
+    const grid = document.createElement("div"); grid.className = "grid2";
+    grid.append(field("Type (sets its section)", type), field("Extra $ per print", extra));
 
-    const up = document.createElement("button"); up.type = "button"; up.textContent = "Move up"; up.disabled = i === 0;
-    up.addEventListener("click", () => { [items[i - 1], items[i]] = [items[i], items[i - 1]]; render(); });
-    const down = document.createElement("button"); down.type = "button"; down.textContent = "Move down"; down.disabled = i === items.length - 1;
-    down.addEventListener("click", () => { [items[i + 1], items[i]] = [items[i], items[i + 1]]; render(); });
+    const up = document.createElement("button"); up.type = "button"; up.textContent = "Up"; up.disabled = i === 0;
+    up.addEventListener("click", () => { [items[i - 1], items[i]] = [items[i], items[i - 1]]; markDirty(); render(); });
+    const down = document.createElement("button"); down.type = "button"; down.textContent = "Down"; down.disabled = i === items.length - 1;
+    down.addEventListener("click", () => { [items[i + 1], items[i]] = [items[i], items[i + 1]]; markDirty(); render(); });
     const del = document.createElement("button"); del.type = "button"; del.className = "danger"; del.textContent = "Delete";
-    del.addEventListener("click", () => { if (confirm("Delete " + (f.name || "this filament") + "?")) { items.splice(i, 1); render(); } });
+    del.addEventListener("click", () => { if (confirm("Delete " + (f.name || "this filament") + "?")) { items.splice(i, 1); markDirty(); render(); } });
     const actions = document.createElement("div"); actions.className = "actions"; actions.append(up, down, del);
 
-    card.append(top, grid, actions);
+    card.append(row1, grid, stockWrap, colorRow, actions);
     list.appendChild(card);
   });
   if (!items.length) { const p = document.createElement("p"); p.className = "note"; p.textContent = "No filaments yet. Tap the button below to add one."; list.appendChild(p); }
 }
+$("find").addEventListener("input", render);
 
 function cleaned() {
   return items.map((f) => ({
-    name: (f.name || "").trim(),
-    type: (f.type || "").trim(),
-    color: f.color || "#999999",
-    image: (f.image || "").trim(),
-    extra: Number(f.extra) || 0,
-    inStock: f.inStock !== false,
+    name: (f.name || "").trim(), type: (f.type || "").trim(), color: f.color || "#999999",
+    image: (f.image || "").trim(), extra: Number(f.extra) || 0, inStock: f.inStock !== false,
   })).filter((f) => f.name);
 }
 function json() { return JSON.stringify(cleaned(), null, 2) + "\n"; }
 
 $("addBtn").addEventListener("click", () => {
-  items.push({ name: "", type: "PLA", color: "#0068d0", image: "", extra: 0, inStock: true });
-  render();
-  const inputs = document.querySelectorAll('.item input[type=text]');
-  const last = [...document.querySelectorAll('.item')].pop();
-  if (last) { last.scrollIntoView({ behavior: "smooth", block: "center" }); last.querySelector('input[type=text]').focus(); }
+  $("find").value = "";
+  items.push({ name: "", type: "PLA", color: "#0068d0", image: "", extra: 0, inStock: true, _new: true });
+  markDirty(); render();
+  const cards = document.querySelectorAll(".item"); const last = cards[cards.length - 1];
+  if (last) { last.scrollIntoView({ behavior: "smooth", block: "center" }); const n = last.querySelector('input[type=text]'); if (n) n.focus({ preventScroll: true }); }
 });
 
+/* ---------- load ---------- */
+async function loadFilaments() {
+  if (connected()) {
+    try {
+      const r = await gh("GET", "contents/filaments.json");
+      if (r.ok) { const j = await r.json(); items = JSON.parse(b64decode(j.content)); dirty = false; render(); status("Loaded your latest list.", "good"); return; }
+      if (r.status === 404) { items = []; dirty = false; render(); status("No list found yet. Add your first filament."); return; }
+      status((await apiError(r, "loading your list")).message, "err");
+    } catch (e) { status(e instanceof UserError ? e.message : "Couldn't load your list from GitHub.", "err"); }
+  }
+  try {
+    const res = await fetch("filaments.json?v=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) throw new Error();
+    const data = await res.json(); items = Array.isArray(data) ? data : [];
+  } catch (e) { items = []; }
+  dirty = false; render();
+}
+
+/* ---------- save to website ---------- */
+async function putFile(path, contentB64, message, sha) {
+  const body = { message, content: contentB64 }; if (sha) body.sha = sha;
+  return gh("PUT", "contents/" + path, body);
+}
+async function saveList() {
+  const text = json();
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const g = await gh("GET", "contents/filaments.json");
+    let sha = null;
+    if (g.ok) sha = (await g.json()).sha; else if (g.status !== 404) throw await apiError(g, "reading your list");
+    const r = await putFile("filaments.json", b64encode(text), "Update filaments", sha);
+    if (r.ok) return;
+    if ((r.status === 409 || r.status === 422) && attempt === 0) continue;
+    throw await apiError(r, "saving your list");
+  }
+}
+async function save() {
+  if (busy) return;
+  if (!connected()) { status("Connect to GitHub first (the box at the top).", "err"); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  const unnamed = items.filter((f) => !(f.name || "").trim());
+  if (unnamed.some((f) => f._pending)) { status("Give every filament with a new photo a name first.", "err"); return; }
+  if (!cleaned().length && !confirm("Your list is empty. Customers will see no colors. Save anyway?")) return;
+  busy = true; $("saveBtn").disabled = true;
+  try {
+    const pending = items.filter((f) => f._pending && (f.name || "").trim());
+    let n = 0;
+    for (const f of pending) {
+      n++; status("Uploading photo " + n + " of " + pending.length + "...");
+      const path = "photos/" + slug(f.name) + "-" + Date.now().toString(36) + ".jpg";
+      const r = await putFile(path, f._preview.split(",")[1], "Add photo for " + f.name);
+      if (!r.ok) throw await apiError(r, "uploading a photo");
+      f.image = path; f._pending = false;
+    }
+    status("Saving your list...");
+    await saveList();
+    items.forEach((f) => { delete f._new; });
+    dirty = false; render();
+    status("Saved! Your website updates in 1 to 2 minutes.", "good"); toast("Saved to your website");
+  } catch (e) {
+    status(e instanceof UserError ? e.message : "Couldn't save: " + e.message, "err");
+  } finally { busy = false; $("saveBtn").disabled = false; }
+}
+$("saveBtn").addEventListener("click", save);
+
+/* ---------- backup ---------- */
 $("dlBtn").addEventListener("click", () => {
   const blob = new Blob([json()], { type: "application/json" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "filaments.json";
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  toast("Downloaded. Now upload it to your site.");
+  toast("Downloaded");
 });
 $("copyBtn").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText(json()); toast("Copied"); }
-  catch (e) { window.prompt("Copy this:", json()); }
+  try { await navigator.clipboard.writeText(json()); toast("Copied"); } catch (e) { window.prompt("Copy this:", json()); }
 });
 
-(async function () {
-  try {
-    const res = await fetch("filaments.json?v=" + Date.now(), { cache: "no-store" });
-    if (!res.ok) throw new Error();
-    const data = await res.json();
-    items = Array.isArray(data) ? data : [];
-  } catch (e) { items = []; }
-  render();
-})();
+/* ---------- start ---------- */
+showConn();
+loadFilaments();
 </script>
 </body>
 </html>
